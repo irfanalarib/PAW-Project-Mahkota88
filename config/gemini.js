@@ -1,5 +1,4 @@
-// Konfigurasi integrasi Google Gemini.
-// API key HANYA dibaca dari .env di server, tidak pernah dikirim ke browser.
+// config/gemini.js
 require('dotenv').config();
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
@@ -9,30 +8,27 @@ if (!apiKey) {
   console.warn('[Gemini] GEMINI_API_KEY belum diisi di .env, chat memakai mode mock (data katalog saja).');
 }
 
-// Client Gemini dibuat di sini. Bernilai null bila key kosong, agar server tetap bisa berjalan.
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
-// Nama model utama (cek daftar model yang tersedia di Google AI Studio)
-const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+// Gunakan model resmi yang aktif di Google AI Studio
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 module.exports = {
   genAI,
   MODEL_NAME,
 
   apiKey,
-  fallbackModel: process.env.GEMINI_FALLBACK_MODEL || '', // model cadangan (opsional)
-  // Mode mock: jawaban dari data produk tanpa memanggil Gemini (untuk uji alur)
+  fallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lite',
   useMock: process.env.GEMINI_MOCK === 'true' || !apiKey,
-  // Jika semua percobaan Gemini gagal sementara (sibuk/timeout), jawab dari data katalog
   fallbackToMock: process.env.GEMINI_FALLBACK_MOCK !== 'false',
 
-  maxMessageLength: 500, // batas panjang pesan pengguna (karakter)
-  maxReplyLength: 2000, // batas panjang jawaban yang dikirim ke frontend
-  maxProducts: 100, // batas produk yang dikirim sebagai konteks
+  maxMessageLength: 500,
+  maxReplyLength: 2000,
+  maxProducts: 100,
 
-  timeoutMs: 12000, // batas waktu per percobaan
-  maxRetries: 2, // percobaan per model bila Gemini sibuk
+  timeoutMs: 12000,
+  maxRetries: 2,
 
-  temperature: 0.3, // rendah agar jawaban konsisten dan tidak mengarang
-  maxOutputTokens: 2048,
+  temperature: 0.2, // diturunkan ke 0.2 agar lebih patuh pada katalog & aturan
+  maxOutputTokens: 1024, // cukup untuk batas maksimal ~120 kata
 };
