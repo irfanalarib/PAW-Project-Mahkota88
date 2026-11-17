@@ -77,7 +77,6 @@
             if (ok) cocok++;
           });
           if (kosong) kosong.classList.toggle('hidden', cocok !== 0);
-          // Saat mencari, tampilkan semua hasil agar tidak perlu menggeser carousel
           if (q && semua && !track.classList.contains('semua')) semua.click();
         });
 
@@ -91,5 +90,8 @@
       }
     })();
   </script>
+
+  <%- include('cart-modal') %>
+  <script src="/js/cart.js"></script>
 </body>
 </html>

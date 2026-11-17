@@ -1,6 +1,7 @@
 const express = require('express');
 
 const ApiController = require('../controllers/apiController');
+const OrderController = require('../controllers/orderController');
 const chatRoutes = require('./chat.routes');
 const { requireAdmin } = require('../middlewares/authAdmin');
 
@@ -17,6 +18,12 @@ router.get('/produk/:id', ApiController.detail);
 router.post('/produk', requireAdmin, ApiController.tambah);
 router.put('/produk/:id', requireAdmin, ApiController.ubah);
 router.delete('/produk/:id', requireAdmin, ApiController.hapus);
+
+// Transaksi Guest Checkout (Publik) & Manajemen Pesanan (Admin)
+router.post('/orders', OrderController.buat);
+router.get('/orders', requireAdmin, OrderController.daftar);
+router.get('/orders/:orderId', requireAdmin, OrderController.detailByKode);
+router.put('/orders/:id/status', requireAdmin, OrderController.ubahStatus);
 
 // Integrasi AI Chat Assistant
 router.use('/chat', chatRoutes);

@@ -1,0 +1,71 @@
+<%# Laci Keranjang Belanja & Form Guest Checkout %>
+<div id="toast-keranjang"
+  class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-full bg-forest px-5 py-2.5 text-xs font-medium text-cream opacity-0 shadow-lg transition-all duration-300"
+  role="status" aria-live="polite">
+  Produk ditambahkan ke keranjang
+</div>
+
+<div id="drawer-keranjang" class="fixed inset-0 z-50 hidden" aria-labelledby="judul-keranjang" role="dialog" aria-modal="true">
+  <div id="backdrop-keranjang" class="fixed inset-0 bg-black/45 backdrop-blur-xs transition-opacity"></div>
+
+  <div class="fixed inset-y-0 right-0 flex w-full max-w-md flex-col bg-cream shadow-2xl">
+    <div class="flex items-center justify-between border-b border-brown/10 bg-ivory px-6 py-4">
+      <div>
+        <h2 id="judul-keranjang" class="font-serif text-xl font-bold text-brown">Keranjang Belanja</h2>
+        <p class="text-xs text-brown/60">Pesan cepat tanpa perlu membuat akun</p>
+      </div>
+      <button id="btn-tutup-keranjang" type="button" aria-label="Tutup keranjang"
+        class="rounded-full p-2 text-brown/70 hover:bg-cream hover:text-brown">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-6 py-5">
+      <div id="daftar-item-keranjang" class="space-y-3"></div>
+
+      <div id="keranjang-kosong" class="py-14 text-center">
+        <p class="font-serif text-lg font-semibold text-brown/70">Keranjang masih kosong</p>
+        <p class="mt-1 text-xs text-brown/50">Pilih varian kopi favorit Anda pada katalog.</p>
+      </div>
+
+      <form id="form-guest-checkout" class="mt-6 hidden space-y-4 border-t border-brown/10 pt-5" data-admin-wa="<%= config.adminWa %>" data-app-name="<%= config.appName %>">
+        <h3 class="font-serif text-base font-bold text-brown">Data Pengiriman (Guest Checkout)</h3>
+
+        <p id="error-checkout" class="hidden rounded-lg bg-red-100 px-3 py-2 text-xs text-red-800" role="alert"></p>
+
+        <div>
+          <label for="co-nama" class="block text-xs font-medium text-brown/80">Nama Lengkap *</label>
+          <input id="co-nama" name="nama_pembeli" type="text" required placeholder="Contoh: Gibran Rakabuming"
+            class="mt-1 w-full rounded-lg border border-brown/20 bg-ivory px-3 py-2 text-sm outline-none focus:border-forest">
+        </div>
+
+        <div>
+          <label for="co-wa" class="block text-xs font-medium text-brown/80">Nomor WhatsApp Aktif *</label>
+          <input id="co-wa" name="no_wa" type="tel" required placeholder="Contoh: 081234567890"
+            class="mt-1 w-full rounded-lg border border-brown/20 bg-ivory px-3 py-2 text-sm outline-none focus:border-forest">
+        </div>
+
+        <div>
+          <label for="co-alamat" class="block text-xs font-medium text-brown/80">Alamat Lengkap Pengiriman *</label>
+          <textarea id="co-alamat" name="alamat" rows="2" required placeholder="Jalan, Kelurahan, Kecamatan, Kota, Kode Pos"
+            class="mt-1 w-full rounded-lg border border-brown/20 bg-ivory px-3 py-2 text-sm outline-none focus:border-forest"></textarea>
+        </div>
+
+        <div class="rounded-xl bg-ivory p-4 ring-1 ring-brown/10">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-brown/70">Total Tagihan</span>
+            <span id="total-harga-keranjang" class="font-serif text-lg font-bold text-forest">Rp 0</span>
+          </div>
+          <p class="mt-1 text-[11px] text-brown/50">
+            Setelah klik tombol di bawah, pesanan akan tersimpan dengan Order ID unik dan diarahkan ke WhatsApp Admin.
+          </p>
+        </div>
+
+        <button id="btn-buat-pesanan" type="submit"
+          class="flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-xs font-semibold uppercase tracking-widest text-cream transition hover:bg-sage disabled:opacity-50">
+          Buat Pesanan &amp; Lanjut WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

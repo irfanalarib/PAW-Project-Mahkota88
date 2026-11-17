@@ -7,6 +7,8 @@ const express = require('express');
 const config = require('./config');
 const sequelize = require('./config/database');
 require('./models/produkModel'); // mendaftarkan model sebelum sync
+require('./models/produkModel'); // mendaftarkan model sebelum sync
+require('./models/orderModel');  // mendaftarkan tabel orders sebelum sync
 const requestLogger = require('./middlewares/logger');
 const pageRoutes = require('./routes/pageRoutes');
 const apiRoutes = require('./routes/apiRoutes');

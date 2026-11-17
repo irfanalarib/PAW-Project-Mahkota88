@@ -7,7 +7,7 @@
       <%- include('kemasan', { nama: p.nama, asal: p.asal, berat: p.berat, kelas: 'h-44 w-auto' }) %>
     <% } %>
     <span class="absolute right-3 top-3 rounded-full px-2.5 py-0.5 text-[11px] font-medium <%= p.tersedia ? 'bg-sage/15 text-sage' : 'bg-red-100 text-red-800' %>">
-      <%= p.tersedia ? 'Tersedia' : 'Habis' %>
+      <%= p.tersedia ? 'Tersedia (' + p.stok + ')' : 'Habis' %>
     </span>
   </div>
 
@@ -19,5 +19,31 @@
   <% if (p.notes && p.notes.length) { %>
     <p class="mt-2 text-xs italic text-brown/60"><%= p.notes.join(' · ') %></p>
   <% } %>
-  <p class="mt-auto pt-4 text-base font-semibold text-brown"><%= formatRupiah(p.harga) %></p>
+
+  <div class="mt-auto pt-4">
+    <p class="text-base font-semibold text-brown"><%= formatRupiah(p.harga) %></p>
+
+    <% if (p.tersedia) { %>
+      <button
+        type="button"
+        data-tambah-keranjang
+        data-id="<%= p.id %>"
+        data-nama="<%= p.nama %>"
+        data-harga="<%= p.harga %>"
+        data-berat="<%= p.berat || '-' %>"
+        data-stok="<%= p.stok %>"
+        class="mt-3 w-full rounded-full bg-forest px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-cream transition hover:bg-sage active:scale-[0.98]"
+      >
+        + Keranjang
+      </button>
+    <% } else { %>
+      <button
+        type="button"
+        disabled
+        class="mt-3 w-full cursor-not-allowed rounded-full bg-brown/10 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-brown/40"
+      >
+        Stok Habis
+      </button>
+    <% } %>
+  </div>
 </article>
