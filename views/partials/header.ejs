@@ -65,13 +65,17 @@
         <span class="font-serif text-lg font-bold leading-tight text-brown"><%= config.appName %></span>
       </a>
 
+      <!-- Menu Navigasi Desktop -->
       <ul class="hidden items-center gap-9 text-sm md:flex">
         <li><a href="/" class="hover:text-sage">Home</a></li>
         <li><a href="/#katalog" class="hover:text-sage">Shop</a></li>
         <li><a href="/#cerita" class="hover:text-sage">Our Story</a></li>
-        <li><a href="/admin/produk" class="hover:text-sage">Kelola</a></li>
+        <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+          <li><a href="/admin/produk" class="font-medium text-forest hover:text-sage">Kelola</a></li>
+        <% } %>
       </ul>
 
+      <!-- Ikon Kanan & Tombol Logout Admin -->
       <div class="flex items-center gap-3">
         <a id="ikon-cari" href="/#katalog" aria-label="Cari kopi" class="rounded-full p-2 hover:bg-sage/10">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>
@@ -80,17 +84,29 @@
           class="cursor-not-allowed rounded-full p-2 opacity-60">
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="17" cy="19" r="1"/></svg>
         </button>
+
+        <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+          <a href="/admin/logout"
+            class="hidden rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 md:inline-block">
+            Logout
+          </a>
+        <% } %>
+
         <button id="menu-btn" type="button" class="rounded-full p-2 md:hidden" aria-label="Buka menu" aria-expanded="false" aria-controls="menu-mobile">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
       </div>
     </nav>
 
+    <!-- Menu Navigasi Mobile -->
     <ul id="menu-mobile" class="hidden border-t border-brown/5 px-4 pb-3 text-sm md:hidden">
       <li><a href="/" class="block py-3">Home</a></li>
       <li><a href="/#katalog" class="block py-3">Shop</a></li>
       <li><a href="/#cerita" class="block py-3">Our Story</a></li>
-      <li><a href="/admin/produk" class="block py-3">Kelola</a></li>
+      <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+        <li><a href="/admin/produk" class="block py-3 font-medium text-forest">Kelola Katalog</a></li>
+        <li><a href="/admin/logout" class="block py-3 font-medium text-red-700">Logout Admin</a></li>
+      <% } %>
     </ul>
   </header>
 

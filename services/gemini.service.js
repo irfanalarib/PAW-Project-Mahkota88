@@ -21,7 +21,7 @@ const ATURAN = `Kamu adalah "Asisten Mahkota", customer service otomatis untuk t
 TUGAS DAN RUANG LINGKUP:
 - Bantu pengunjung memahami produk di katalog: nama, asal, roast, profil rasa, harga, berat, dan ketersediaan stok.
 - Kamu boleh menyapa balik dengan ramah jika pengunjung menyapa (contoh: halo, selamat pagi), lalu tawarkan bantuan seputar katalog kopi.
-- Kamu boleh merekomendasikan produk berdasarkan preferensi rasa atau budget, tetapi HANYA dari katalog di bawah.
+- Kamu boleh merekomendasikan produk berdasarkan preferensi rasa atau budget, tetapi HANYA dari katalog di bawah. Jika diminta satu rekomendasi, pilih satu produk yang paling sesuai dan jelaskan alasannya secara singkat.
 
 ATURAN KETAT (WAJIB DIPATUHI, TIDAK BOLEH DILANGGAR APAPUN ALASANNYA):
 1. Jawab HANYA berdasarkan DATA KATALOG di bawah. Jangan mengarang produk, harga, stok, promo, diskon, ongkos kirim, alamat toko, atau informasi lain yang tidak ada di data.
@@ -38,8 +38,20 @@ DATA KATALOG (sumber kebenaran satu-satunya):`;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const ERROR_SEMENTARA = [429, 500, 503, 504];
 
+// Cache katalog 30 detik agar tidak query database berulang setiap pesan
+let cacheProduk = null;
+let waktuCache = 0;
+const DURASI_CACHE_MS = 30 * 1000;
+
 async function ambilProduk() {
-  return (await ProdukModel.getAll()).slice(0, gemini.maxProducts);
+  const sekarang = Date.now();
+  if (cacheProduk && sekarang - waktuCache < DURASI_CACHE_MS) {
+    return cacheProduk;
+  }
+  const data = (await ProdukModel.getAll()).slice(0, gemini.maxProducts);
+  cacheProduk = data;
+  waktuCache = sekarang;
+  return data;
 }
 
 async function buildSystemInstruction(produk) {
@@ -98,14 +110,19 @@ function jawabMock(message, produk) {
     return 'Produk dengan rasa yang Anda cari:\n' + cocokRasa.map((p) => `- ${detail(p)}`).join('\n');
   }
 
-  if (/produk|katalog|kopi|jual|daftar|tersedia|stok|menu|rekomendasi/.test(q)) {
+  if (/rekomendasi|saran|enak|favorit|terbaik|pemula/.test(q)) {
+    const tersedia = produk.filter((p) => p.stok > 0);
+    const pilihan = tersedia.length > 0 ? tersedia[0] : produk[0];
+    return `Rekomendasi untuk Anda adalah ${detail(pilihan)}`;
+  }
+
+  if (/produk|katalog|kopi|jual|daftar|tersedia|stok|menu/.test(q)) {
     return 'Produk di katalog kami:\n' + produk.map((p) => `- ${detail(p)}`).join('\n');
   }
 
   return PESAN_TOLAK;
 }
 
-// Membersihkan sisa karakter markdown (*, #, `) jika AI tetap mengeluarkannya
 function bersihkanMarkdown(teks) {
   return teks
     .replace(/\*\*(.*?)\*\*/g, '$1')
@@ -143,7 +160,7 @@ async function panggilGemini(namaModel, userMessage, systemInstruction) {
 
 async function panggilDenganRetry(userMessage, systemInstruction) {
   const daftarModel = [...new Set([gemini.MODEL_NAME, gemini.fallbackModel].filter(Boolean))];
-  const maxRetries = Number(gemini.maxRetries) || 2;
+  const maxRetries = Number(gemini.maxRetries) || 1;
   let errTerakhir = new Error('Gemini tidak dapat dipanggil');
 
   for (const namaModel of daftarModel) {
@@ -155,8 +172,9 @@ async function panggilDenganRetry(userMessage, systemInstruction) {
         console.error(
           `[Gemini] ${namaModel} percobaan ${percobaan} gagal (${err.status || 'tanpa kode'}): ${err.message}`
         );
+        // Jika error bukan sementara (misal 404/400), langsung lompat ke model cadangan tanpa menunggu
         if (!ERROR_SEMENTARA.includes(err.status)) break;
-        if (percobaan < maxRetries) await sleep(500 * percobaan);
+        if (percobaan < maxRetries) await sleep(300 * percobaan);
       }
     }
   }
@@ -174,12 +192,10 @@ async function askGemini(userMessage) {
   try {
     result = await panggilDenganRetry(userMessage, systemInstruction);
   } catch (err) {
-    if (gemini.fallbackToMock && (ERROR_SEMENTARA.includes(err.status) || err.status === 504)) {
+    // Jika fallbackToMock aktif, selalu berikan jawaban katalog yang rapi agar UI tidak tampil error merah
+    if (gemini.fallbackToMock) {
       console.warn('[Gemini] Semua percobaan gagal, memakai jawaban dari data katalog.');
-      return (
-        jawabMock(userMessage, produk) +
-        '\n\n(Asisten AI sedang sibuk, jawaban ini diambil langsung dari data katalog.)'
-      );
+      return jawabMock(userMessage, produk);
     }
     if (err instanceof ChatError) throw err;
     if (err.status === 429 || err.status === 503) {
@@ -196,6 +212,7 @@ async function askGemini(userMessage) {
   }
 
   if (!reply) {
+    if (gemini.fallbackToMock) return jawabMock(userMessage, produk);
     throw new ChatError('Asisten AI tidak dapat memberikan jawaban. Coba ubah pertanyaan Anda.', 502);
   }
 

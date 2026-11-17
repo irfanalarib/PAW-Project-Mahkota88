@@ -1,12 +1,16 @@
-<%- include('../partials/header', { title: title }) %>
+<%- include('../partials/header', { title: title, isAdmin: true }) %>
 <% var inp = 'mt-1 w-full rounded-lg border border-brown/20 bg-white px-3 py-2 text-sm'; %>
 
 <main class="mx-auto max-w-6xl px-4 py-12">
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h1 class="font-serif text-2xl font-bold sm:text-3xl">Kelola Katalog</h1>
+      <div class="flex items-center gap-2">
+        <h1 class="font-serif text-2xl font-bold sm:text-3xl">Kelola Katalog</h1>
+        <span class="rounded-full bg-forest/10 px-2.5 py-0.5 text-xs font-semibold text-forest">Mode Admin</span>
+      </div>
       <p class="mt-1 text-sm text-brown/70"><%= produk.length %> produk tersimpan di database.</p>
     </div>
+
     <button id="btn-tambah" type="button"
       class="bg-forest px-6 py-3 text-xs font-medium uppercase tracking-widest text-cream hover:bg-sage">
       + Tambah Produk
@@ -169,6 +173,10 @@
         if (!confirm('Hapus produk "' + tombol.dataset.nama + '"?')) return;
         try {
           var res = await fetch('/api/produk/' + tombol.dataset.id, { method: 'DELETE' });
+          if (res.status === 401) {
+            window.location.href = '/admin/login';
+            return;
+          }
           var hasil = await res.json();
           if (!res.ok) return tampilkan(pesanHalaman, teksError(hasil));
           location.reload();
@@ -194,12 +202,16 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
+        if (res.status === 401) {
+          window.location.href = '/admin/login';
+          return;
+        }
         var hasil = await res.json();
         if (!res.ok) {
           tampilkan(errForm, teksError(hasil));
           return;
         }
-        location.reload(); // muat ulang agar tampil data terbaru dari database
+        location.reload();
       } catch (err) {
         tampilkan(errForm, 'Tidak dapat terhubung ke server');
       } finally {

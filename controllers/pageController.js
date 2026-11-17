@@ -1,5 +1,7 @@
-// Controller halaman: mengambil data dari Model lalu merender view EJS.
+// controllers/pageController.js
 const ProdukModel = require('../models/produkModel');
+const config = require('../config');
+const { COOKIE_NAME, buatTokenAdmin, cekSesiAdmin } = require('../middlewares/authAdmin');
 
 const PageController = {
   // GET /
@@ -10,7 +12,6 @@ const PageController = {
         ProdukModel.countTersedia(),
       ]);
 
-      // Daerah asal kopi (maksimal 3 daerah berbeda) untuk bagian "Discover Our Origin".
       const asalKopi = [];
       produk.forEach((p) => {
         if (p.asal && asalKopi.length < 3 && !asalKopi.some((a) => a.daerah === p.asal)) {
@@ -24,10 +25,48 @@ const PageController = {
         totalTersedia,
         totalProduk: produk.length,
         asalKopi,
+        isAdmin: cekSesiAdmin(req),
       });
     } catch (err) {
       next(err);
     }
+  },
+
+  // GET /admin/login
+  loginForm(req, res) {
+    if (cekSesiAdmin(req)) {
+      return res.redirect('/admin/produk');
+    }
+    res.render('admin/login', {
+      title: 'Login Admin',
+      error: null,
+    });
+  },
+
+  // POST /admin/login
+  loginProses(req, res) {
+    const { username, password } = req.body;
+
+    if (username === config.admin.username && password === config.admin.password) {
+      const token = buatTokenAdmin(username);
+      res.cookie(COOKIE_NAME, token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        maxAge: 24 * 60 * 60 * 1000, // berlaku 24 jam
+      });
+      return res.redirect('/admin/produk');
+    }
+
+    return res.status(401).render('admin/login', {
+      title: 'Login Admin',
+      error: 'Username atau password admin salah.',
+    });
+  },
+
+  // GET /admin/logout
+  logout(req, res) {
+    res.clearCookie(COOKIE_NAME);
+    return res.redirect('/');
   },
 
   // GET /admin/produk
@@ -36,6 +75,7 @@ const PageController = {
       res.render('admin/produk', {
         title: 'Kelola Katalog',
         produk: await ProdukModel.getAll(),
+        isAdmin: true,
       });
     } catch (err) {
       next(err);

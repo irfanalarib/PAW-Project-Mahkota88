@@ -1,4 +1,4 @@
-  </div><%# penutup #konten %>
+</div><%# penutup #konten %>
 
   <footer class="mt-8 bg-forest text-cream/80">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-10">
@@ -15,7 +15,9 @@
         <li><a href="/" class="hover:text-beige">Home</a></li>
         <li><a href="/#katalog" class="hover:text-beige">Shop</a></li>
         <li><a href="/#cerita" class="hover:text-beige">Our Story</a></li>
-        <li><a href="/admin/produk" class="hover:text-beige">Kelola</a></li>
+        <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+          <li><a href="/admin/produk" class="hover:text-beige">Kelola</a></li>
+        <% } %>
         <li><a href="/api/produk" class="hover:text-beige">API</a></li>
       </ul>
     </div>

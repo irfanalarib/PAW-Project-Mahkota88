@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | <%= config.appName %></title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F8F5EF',
+            sage: '#4F6F52',
+            forest: '#2F4A36',
+            beige: '#E9D0C2',
+            brown: '#493020',
+            ivory: '#FFFFFF',
+          },
+          fontFamily: {
+            sans: ['Poppins', 'system-ui', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="flex min-h-screen items-center justify-center bg-cream px-4 font-sans text-brown antialiased">
+  <div class="w-full max-w-md rounded-2xl border border-brown/10 bg-ivory p-8 shadow-sm sm:p-10">
+    <!-- Logo & Identitas Toko -->
+    <div class="flex flex-col items-center text-center">
+      <a href="/" class="inline-flex flex-col items-center gap-2">
+        <svg class="h-11 w-11" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M6 26 L10 10 L19 19 L24 7 L29 19 L38 10 L42 26 Z" fill="#493020"/>
+          <path d="M24 44 C14 44 8 37 8 30 C16 30 24 33 24 44 Z" fill="#2F4A36"/>
+          <path d="M24 44 C34 44 40 37 40 30 C32 30 24 33 24 44 Z" fill="#4F6F52"/>
+        </svg>
+        <span class="font-serif text-2xl font-bold tracking-tight text-brown"><%= config.appName %></span>
+      </a>
+      <p class="mt-1.5 text-xs font-medium uppercase tracking-widest text-sage">Dashboard Pengelola</p>
+    </div>
+
+    <!-- Pesan Error Login -->
+    <% if (error) { %>
+      <div class="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-center text-xs font-medium text-red-700" role="alert">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <!-- Form Login -->
+    <form action="/admin/login" method="POST" class="mt-6 space-y-5">
+      <div>
+        <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-brown/80">
+          Username
+        </label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          required
+          autocomplete="username"
+          placeholder="Masukkan username admin"
+          class="mt-1.5 w-full rounded-lg border border-brown/20 bg-cream/50 px-3.5 py-2.5 text-sm text-brown placeholder:text-brown/40 focus:border-forest focus:bg-white focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-brown/80">
+          Password
+        </label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="Masukkan password admin"
+          class="mt-1.5 w-full rounded-lg border border-brown/20 bg-cream/50 px-3.5 py-2.5 text-sm text-brown placeholder:text-brown/40 focus:border-forest focus:bg-white focus:outline-none"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-forest py-3 text-xs font-semibold uppercase tracking-widest text-cream transition hover:bg-sage"
+      >
+        Masuk Dashboard
+      </button>
+    </form>
+
+    <!-- Tautan Kembali -->
+    <div class="mt-6 border-t border-brown/10 pt-5 text-center">
+      <a href="/" class="text-xs font-medium text-brown/70 transition hover:text-forest">
+        &larr; Kembali ke Beranda Toko
+      </a>
+    </div>
+  </div>
+</body>
+</html>

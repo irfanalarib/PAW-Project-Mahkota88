@@ -10,15 +10,15 @@ if (!apiKey) {
 
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
 
-// Gunakan model resmi yang aktif di Google AI Studio
-const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+// Gunakan model ringan & cepat sesuai rekomendasi API Google AI Studio
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 module.exports = {
   genAI,
   MODEL_NAME,
 
   apiKey,
-  fallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.5-flash-lite',
+  fallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.8-flash',
   useMock: process.env.GEMINI_MOCK === 'true' || !apiKey,
   fallbackToMock: process.env.GEMINI_FALLBACK_MOCK !== 'false',
 
@@ -26,9 +26,9 @@ module.exports = {
   maxReplyLength: 2000,
   maxProducts: 100,
 
-  timeoutMs: 12000,
-  maxRetries: 2,
+  timeoutMs: 8000, // 8 detik per percobaan
+  maxRetries: 1,   // 1x di model utama (3.5-flash-lite), lalu langsung pindah ke fallback (3.8-flash)
 
-  temperature: 0.2, // diturunkan ke 0.2 agar lebih patuh pada katalog & aturan
-  maxOutputTokens: 1024, // cukup untuk batas maksimal ~120 kata
+  temperature: 0.2,
+  maxOutputTokens: 300,
 };
