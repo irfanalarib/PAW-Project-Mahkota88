@@ -14,5 +14,6 @@ router.get('/admin/logout', PageController.logout);
 
 // Halaman terproteksi khusus Admin
 router.get('/admin/produk', requireAdmin, PageController.adminProduk);
+router.get('/admin/pesanan', requireAdmin, PageController.adminPesanan);
 
 module.exports = router;

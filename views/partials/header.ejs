@@ -31,14 +31,12 @@
     };
   </script>
   <style>
-    /* Foto hero memudar ke kiri agar menyatu dengan latar krem (layar lebar) */
     @media (min-width: 768px) {
       .hero-foto {
         -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32%);
         mask-image: linear-gradient(to right, transparent 0%, #000 32%);
       }
     }
-    /* Carousel produk (Our Beans): 4 kartu per baris di layar lebar */
     #beans-track {
       display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
       scroll-behavior: smooth; scrollbar-width: none; padding-bottom: .5rem;
@@ -71,7 +69,8 @@
         <li><a href="/#katalog" class="hover:text-sage">Shop</a></li>
         <li><a href="/#cerita" class="hover:text-sage">Our Story</a></li>
         <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
-          <li><a href="/admin/produk" class="font-medium text-forest hover:text-sage">Kelola</a></li>
+          <li><a href="/admin/produk" class="font-medium text-forest hover:text-sage">Katalog</a></li>
+          <li><a href="/admin/pesanan" class="font-medium text-forest hover:text-sage">Pesanan</a></li>
         <% } %>
       </ul>
 
@@ -109,6 +108,7 @@
       <li><a href="/#cerita" class="block py-3">Our Story</a></li>
       <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
         <li><a href="/admin/produk" class="block py-3 font-medium text-forest">Kelola Katalog</a></li>
+        <li><a href="/admin/pesanan" class="block py-3 font-medium text-forest">Kelola Pesanan</a></li>
         <li><a href="/admin/logout" class="block py-3 font-medium text-red-700">Logout Admin</a></li>
       <% } %>
     </ul>

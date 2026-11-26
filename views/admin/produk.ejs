@@ -2,6 +2,18 @@
 <% var inp = 'mt-1 w-full rounded-lg border border-brown/20 bg-white px-3 py-2 text-sm'; %>
 
 <main class="mx-auto max-w-6xl px-4 py-12">
+  <!-- Tab Navigasi Admin -->
+  <div class="mb-8 flex gap-2 border-b border-brown/10 pb-3">
+    <a href="/admin/produk"
+      class="rounded-full bg-forest px-5 py-2 text-xs font-semibold uppercase tracking-wider text-cream">
+      Katalog Produk
+    </a>
+    <a href="/admin/pesanan"
+      class="rounded-full border border-brown/20 bg-white px-5 py-2 text-xs font-semibold uppercase tracking-wider text-brown hover:bg-cream">
+      Daftar Pesanan
+    </a>
+  </div>
+
   <div class="flex flex-wrap items-center justify-between gap-3">
     <div>
       <div class="flex items-center gap-2">
@@ -62,7 +74,6 @@
   <% } %>
 </main>
 
-<%# ===== Dialog form tambah / ubah ===== %>
 <dialog id="dialog-produk" class="w-full max-w-lg rounded-2xl p-0 backdrop:bg-black/50">
   <form id="form-produk" class="p-6" novalidate>
     <h2 id="judul-form" class="font-serif text-xl font-bold">Tambah Produk</h2>
@@ -159,7 +170,6 @@
     document.getElementById('btn-tambah').addEventListener('click', bukaTambah);
     document.getElementById('btn-batal').addEventListener('click', function () { dialog.close(); });
 
-    // Tombol Ubah / Hapus pada tabel (event delegation)
     document.addEventListener('click', async function (e) {
       var tombol = e.target.closest('[data-aksi]');
       if (!tombol) return;
@@ -186,7 +196,6 @@
       }
     });
 
-    // Simpan (POST untuk baru, PUT untuk ubah)
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       errForm.classList.add('hidden');

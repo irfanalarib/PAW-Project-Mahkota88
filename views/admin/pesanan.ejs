@@ -1,0 +1,266 @@
+<%- include('../partials/header', { title: title, isAdmin: true }) %>
+
+<main class="mx-auto max-w-6xl px-4 py-12">
+  <!-- Tab Navigasi Admin -->
+  <div class="mb-8 flex gap-2 border-b border-brown/10 pb-3">
+    <a href="/admin/produk"
+      class="rounded-full border border-brown/20 bg-white px-5 py-2 text-xs font-semibold uppercase tracking-wider text-brown hover:bg-cream">
+      Katalog Produk
+    </a>
+    <a href="/admin/pesanan"
+      class="rounded-full bg-forest px-5 py-2 text-xs font-semibold uppercase tracking-wider text-cream">
+      Daftar Pesanan
+    </a>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-2">
+        <h1 class="font-serif text-2xl font-bold sm:text-3xl">Verifikasi &amp; Kelola Pesanan</h1>
+        <span class="rounded-full bg-forest/10 px-2.5 py-0.5 text-xs font-semibold text-forest">Mode Admin</span>
+      </div>
+      <p class="mt-1 text-sm text-brown/70">Cocokkan Order ID (#ORD-XXXX) dari WhatsApp pelanggan dengan data tagihan asli di database.</p>
+    </div>
+
+    <!-- Kolom Pencarian Cepat Order ID -->
+    <div class="w-full sm:w-72">
+      <label for="cari-order" class="sr-only">Cari Order ID atau Nama Pembeli</label>
+      <input
+        id="cari-order"
+        type="search"
+        placeholder="Cari #ORD-XXXX atau nama..."
+        autocomplete="off"
+        class="w-full rounded-full border border-brown/20 bg-white px-4 py-2 text-sm outline-none focus:border-forest"
+      />
+    </div>
+  </div>
+
+  <p id="pesan-order" class="mt-4 hidden rounded-lg px-4 py-3 text-sm" role="alert"></p>
+
+  <% if (orders.length === 0) { %>
+    <p class="mt-10 rounded-xl border border-dashed border-brown/30 p-10 text-center text-brown/60">
+      Belum ada pesanan masuk dari Guest Checkout.
+    </p>
+  <% } else { %>
+    <div class="mt-8 overflow-x-auto rounded-2xl border border-brown/10 bg-white">
+      <table class="min-w-full text-left text-sm">
+        <thead class="bg-cream text-xs uppercase tracking-widest text-sage">
+          <tr>
+            <th class="px-4 py-3">Order ID</th>
+            <th class="px-4 py-3">Pelanggan</th>
+            <th class="px-4 py-3">Rincian Produk</th>
+            <th class="px-4 py-3">Total Asli</th>
+            <th class="px-4 py-3">Status</th>
+            <th class="px-4 py-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-order" class="divide-y divide-brown/10">
+          <% orders.forEach(function (o) { %>
+            <%
+              var waPelanggan = String(o.no_wa || '').replace(/\D/g, '');
+              if (waPelanggan.startsWith('0')) waPelanggan = '62' + waPelanggan.slice(1);
+            %>
+            <tr data-baris-order data-cari="<%= (o.order_id + ' ' + o.nama_pembeli + ' ' + o.no_wa).toLowerCase() %>">
+              <td class="whitespace-nowrap px-4 py-4 align-top">
+                <span class="rounded-md bg-forest/10 px-2.5 py-1 font-mono text-xs font-bold text-forest"><%= o.order_id %></span>
+                <p class="mt-1.5 text-[11px] text-brown/50">
+                  <%= new Date(o.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) %>
+                </p>
+              </td>
+
+              <td class="px-4 py-4 align-top">
+                <p class="font-semibold text-brown"><%= o.nama_pembeli %></p>
+                <a href="https://wa.me/<%= waPelanggan %>" target="_blank" rel="noopener"
+                  class="mt-0.5 inline-block text-xs font-medium text-sage hover:underline">
+                  WA: <%= o.no_wa %> &nearr;
+                </a>
+                <p class="mt-1 max-w-xs text-xs text-brown/70"><%= o.alamat %></p>
+              </td>
+
+              <td class="px-4 py-4 align-top">
+                <ul class="space-y-1 text-xs">
+                  <% (o.items || []).forEach(function (item) { %>
+                    <li>
+                      <span class="font-medium"><%= item.nama %></span>
+                      <span class="text-brown/60">(&times;<%= item.qty %>)</span>
+                      <span class="text-brown/50">&mdash; <%= formatRupiah(item.subtotal) %></span>
+                    </li>
+                  <% }); %>
+                </ul>
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-4 align-top font-semibold text-forest">
+                <%= formatRupiah(o.total_harga) %>
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-4 align-top">
+                <select
+                  data-ubah-status
+                  data-id="<%= o.id %>"
+                  data-order-id="<%= o.order_id %>"
+                  class="rounded-lg border border-brown/20 bg-cream/60 px-2.5 py-1.5 text-xs font-semibold text-brown focus:border-forest focus:outline-none"
+                >
+                  <% ['Menunggu Pembayaran', 'Diproses', 'Selesai', 'Dibatalkan'].forEach(function (st) { %>
+                    <option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= st %></option>
+                  <% }); %>
+                </select>
+              </td>
+
+              <td class="whitespace-nowrap px-4 py-4 align-top text-right">
+                <button
+                  type="button"
+                  data-detail-order="<%= JSON.stringify(o) %>"
+                  class="rounded-lg border border-brown/20 px-3 py-1.5 text-xs font-semibold hover:bg-cream"
+                >
+                  Detail
+                </button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <p id="order-kosong-cari" class="mt-6 hidden text-center text-sm text-brown/60">Tidak ada pesanan yang cocok dengan kata kunci tersebut.</p>
+  <% } %>
+</main>
+
+<!-- Modal Detail Verifikasi Pesanan -->
+<dialog id="dialog-detail-order" class="w-full max-w-md rounded-2xl p-0 backdrop:bg-black/50">
+  <div class="p-6">
+    <div class="flex items-center justify-between border-b border-brown/10 pb-3">
+      <div>
+        <p class="text-[11px] uppercase tracking-widest text-sage">Verifikasi Transaksi</p>
+        <h2 id="modal-order-id" class="font-mono text-xl font-bold text-forest">#ORD-XXXX</h2>
+      </div>
+      <span id="modal-order-status" class="rounded-full bg-cream px-3 py-1 text-xs font-semibold text-brown"></span>
+    </div>
+
+    <div class="mt-4 space-y-2 text-xs">
+      <p><span class="font-semibold text-brown/70">Nama Pembeli:</span> <span id="modal-order-nama"></span></p>
+      <p><span class="font-semibold text-brown/70">No. WhatsApp:</span> <span id="modal-order-wa"></span></p>
+      <p><span class="font-semibold text-brown/70">Alamat Kirim:</span> <span id="modal-order-alamat"></span></p>
+    </div>
+
+    <div class="mt-4 rounded-xl bg-cream/70 p-3.5">
+      <p class="mb-2 text-[11px] font-semibold uppercase tracking-wider text-brown/60">Rincian Item Asli</p>
+      <ul id="modal-order-items" class="space-y-1.5 text-xs"></ul>
+      <div class="mt-3 flex items-center justify-between border-t border-brown/10 pt-2.5 text-sm font-bold text-forest">
+        <span>Total Tagihan Database</span>
+        <span id="modal-order-total"></span>
+      </div>
+    </div>
+
+    <div class="mt-5 text-right">
+      <button id="btn-tutup-modal-order" type="button"
+        class="rounded-lg bg-forest px-5 py-2 text-xs font-semibold uppercase tracking-wider text-cream hover:bg-sage">
+        Tutup
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    var inputCari = document.getElementById('cari-order');
+    var barisOrder = document.querySelectorAll('[data-baris-order]');
+    var pesanKosong = document.getElementById('order-kosong-cari');
+    var pesanBanner = document.getElementById('pesan-order');
+    var dialog = document.getElementById('dialog-detail-order');
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function tampilkanBanner(teks, sukses) {
+      pesanBanner.textContent = teks;
+      pesanBanner.className = sukses
+        ? 'mt-4 rounded-lg bg-emerald-100 px-4 py-3 text-sm text-emerald-800'
+        : 'mt-4 rounded-lg bg-red-100 px-4 py-3 text-sm text-red-800';
+      setTimeout(function () {
+        pesanBanner.classList.add('hidden');
+      }, 3000);
+    }
+
+    // Filter cepat berdasarkan Order ID / Nama / WA
+    if (inputCari) {
+      inputCari.addEventListener('input', function () {
+        var q = inputCari.value.trim().toLowerCase();
+        var cocok = 0;
+        barisOrder.forEach(function (tr) {
+          var tampil = !q || tr.dataset.cari.indexOf(q) !== -1;
+          tr.classList.toggle('hidden', !tampil);
+          if (tampil) cocok++;
+        });
+        if (pesanKosong) pesanKosong.classList.toggle('hidden', cocok !== 0);
+      });
+    }
+
+    // Ubah status pesanan via API
+    document.addEventListener('change', async function (e) {
+      var select = e.target.closest('[data-ubah-status]');
+      if (!select) return;
+
+      var id = select.dataset.id;
+      var orderId = select.dataset.orderId;
+      var statusBaru = select.value;
+
+      try {
+        var res = await fetch('/api/orders/' + id + '/status', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: statusBaru }),
+        });
+
+        if (res.status === 401) {
+          window.location.href = '/admin/login';
+          return;
+        }
+
+        var hasil = await res.json();
+        if (!res.ok) {
+          tampilkanBanner(hasil.pesan || 'Gagal memperbarui status', false);
+          return;
+        }
+        tampilkanBanner('Status pesanan ' + orderId + ' diperbarui menjadi "' + statusBaru + '"', true);
+      } catch (err) {
+        tampilkanBanner('Tidak dapat terhubung ke server', false);
+      }
+    });
+
+    // Buka modal detail verifikasi pesanan
+    document.addEventListener('click', function (e) {
+      var btnDetail = e.target.closest('[data-detail-order]');
+      if (!btnDetail) return;
+
+      var o = JSON.parse(btnDetail.dataset.detailOrder);
+      document.getElementById('modal-order-id').textContent = o.order_id;
+      document.getElementById('modal-order-status').textContent = o.status;
+      document.getElementById('modal-order-nama').textContent = o.nama_pembeli;
+      document.getElementById('modal-order-wa').textContent = o.no_wa;
+      document.getElementById('modal-order-alamat').textContent = o.alamat;
+      document.getElementById('modal-order-total').textContent = formatRupiah(o.total_harga);
+
+      document.getElementById('modal-order-items').innerHTML = (o.items || [])
+        .map(function (item) {
+          return (
+            '<li class="flex justify-between">' +
+              '<span>' + item.nama + ' (' + item.berat + ') &times;' + item.qty + '</span>' +
+              '<span class="font-medium">' + formatRupiah(item.subtotal) + '</span>' +
+            '</li>'
+          );
+        })
+        .join('');
+
+      dialog.showModal();
+    });
+
+    var btnTutupModal = document.getElementById('btn-tutup-modal-order');
+    if (btnTutupModal) {
+      btnTutupModal.addEventListener('click', function () {
+        dialog.close();
+      });
+    }
+  })();
+</script>
+
+<%- include('../partials/footer') %>

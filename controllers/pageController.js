@@ -1,5 +1,6 @@
 // controllers/pageController.js
 const ProdukModel = require('../models/produkModel');
+const OrderModel = require('../models/orderModel');
 const config = require('../config');
 const { COOKIE_NAME, buatTokenAdmin, cekSesiAdmin } = require('../middlewares/authAdmin');
 
@@ -52,7 +53,7 @@ const PageController = {
       res.cookie(COOKIE_NAME, token, {
         httpOnly: true,
         sameSite: 'lax',
-        maxAge: 24 * 60 * 60 * 1000, // berlaku 24 jam
+        maxAge: 24 * 60 * 60 * 1000,
       });
       return res.redirect('/admin/produk');
     }
@@ -75,6 +76,19 @@ const PageController = {
       res.render('admin/produk', {
         title: 'Kelola Katalog',
         produk: await ProdukModel.getAll(),
+        isAdmin: true,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  // GET /admin/pesanan
+  async adminPesanan(req, res, next) {
+    try {
+      res.render('admin/pesanan', {
+        title: 'Kelola Pesanan',
+        orders: await OrderModel.getAll(),
         isAdmin: true,
       });
     } catch (err) {
