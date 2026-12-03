@@ -1,0 +1,214 @@
+<%# Modal card detail produk saat kartu kopi diklik %>
+<dialog id="modal-detail-produk" class="w-full max-w-2xl rounded-3xl bg-ivory p-0 text-brown shadow-2xl backdrop:bg-black/50">
+  <div class="relative grid overflow-hidden md:grid-cols-2">
+    <!-- Tombol Tutup -->
+    <button
+      id="btn-tutup-detail"
+      type="button"
+      aria-label="Tutup detail produk"
+      class="absolute right-3.5 top-3.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-ivory/90 text-brown shadow-sm ring-1 ring-brown/10 transition hover:bg-forest hover:text-cream"
+    >
+      &times;
+    </button>
+
+    <!-- Kolom Kiri: Visual Kemasan / Gambar Kopi -->
+    <div class="flex flex-col items-center justify-center bg-beige/55 p-8">
+      <div id="detail-gambar-container" class="flex h-52 w-52 items-center justify-center"></div>
+      <span id="detail-badge-stok" class="mt-4 rounded-full px-3 py-1 text-xs font-medium"></span>
+    </div>
+
+    <!-- Kolom Kanan: Spesifikasi & Aksi Keranjang -->
+    <div class="flex flex-col justify-between bg-ivory p-6 sm:p-7">
+      <div>
+        <p id="detail-asal" class="text-xs font-medium uppercase tracking-[0.2em] text-sage"></p>
+        <h2 id="detail-nama" class="mt-1 font-serif text-2xl font-bold leading-snug text-brown"></h2>
+        <p id="detail-harga" class="mt-2 font-serif text-xl font-bold text-forest"></p>
+
+        <!-- Spesifikasi Sangrai, Berat & Notes -->
+        <div class="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl bg-cream p-3.5 text-xs ring-1 ring-brown/5">
+          <div>
+            <p class="text-[11px] text-brown/60">Tingkat Sangrai</p>
+            <p id="detail-roast" class="mt-0.5 font-semibold text-brown"></p>
+          </div>
+          <div>
+            <p class="text-[11px] text-brown/60">Berat Kemasan</p>
+            <p id="detail-berat" class="mt-0.5 font-semibold text-brown"></p>
+          </div>
+          <div class="col-span-2 border-t border-brown/10 pt-2">
+            <p class="text-[11px] text-brown/60">Profil Rasa (Tasting Notes)</p>
+            <div id="detail-notes" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <p id="detail-deskripsi" class="mt-4 text-xs leading-relaxed text-brown/75"></p>
+      </div>
+
+      <!-- Kontrol Jumlah & Tombol Tambah Keranjang -->
+      <div class="mt-6 border-t border-brown/10 pt-4">
+        <div id="detail-aksi-tersedia" class="flex items-center gap-3">
+          <div class="flex items-center rounded-full border border-brown/20 bg-cream px-2 py-1">
+            <button id="detail-qty-kurang" type="button" class="h-7 w-7 rounded-full text-sm font-bold hover:bg-brown/10">&minus;</button>
+            <span id="detail-qty-nilai" class="w-8 text-center text-sm font-semibold">1</span>
+            <button id="detail-qty-tambah" type="button" class="h-7 w-7 rounded-full text-sm font-bold hover:bg-brown/10">+</button>
+          </div>
+
+          <button
+            id="detail-btn-keranjang"
+            type="button"
+            class="flex-1 rounded-full bg-forest px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-cream transition hover:bg-sage active:scale-[0.98]"
+          >
+            + Keranjang
+          </button>
+        </div>
+
+        <button
+          id="detail-btn-habis"
+          type="button"
+          disabled
+          class="hidden w-full cursor-not-allowed rounded-full bg-brown/10 px-4 py-2.5 text-xs font-medium uppercase tracking-wider text-brown/40"
+        >
+          Stok Habis
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  (function () {
+    var modal = document.getElementById('modal-detail-produk');
+    if (!modal) return;
+
+    var produkAktif = null;
+    var qtyAktif = 1;
+
+    var elGambar = document.getElementById('detail-gambar-container');
+    var elBadgeStok = document.getElementById('detail-badge-stok');
+    var elAsal = document.getElementById('detail-asal');
+    var elNama = document.getElementById('detail-nama');
+    var elHarga = document.getElementById('detail-harga');
+    var elRoast = document.getElementById('detail-roast');
+    var elBerat = document.getElementById('detail-berat');
+    var elNotes = document.getElementById('detail-notes');
+    var elDeskripsi = document.getElementById('detail-deskripsi');
+    var elQtyNilai = document.getElementById('detail-qty-nilai');
+    var elAksiTersedia = document.getElementById('detail-aksi-tersedia');
+    var elBtnHabis = document.getElementById('detail-btn-habis');
+
+    function formatRupiah(angka) {
+      return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+    }
+
+    function bukaDetailProduk(p) {
+      produkAktif = p;
+      qtyAktif = 1;
+      elQtyNilai.textContent = '1';
+
+      elAsal.textContent = p.asal || 'Single Origin Indonesia';
+      elNama.textContent = p.nama;
+      elHarga.textContent = formatRupiah(p.harga);
+      elRoast.textContent = p.roast ? 'Roast ' + p.roast : 'Medium Roast';
+      elBerat.textContent = p.berat || '-';
+
+      if (p.gambar) {
+        elGambar.innerHTML =
+          '<img src="' + p.gambar + '" alt="Kemasan kopi ' + p.nama + '" class="h-48 w-auto object-contain drop-shadow">';
+      } else {
+        var judulKemasan = (p.nama || 'Kopi').split(' ')[0];
+        elGambar.innerHTML =
+          '<div class="flex h-48 w-36 flex-col items-center justify-between rounded-2xl bg-forest p-3.5 text-center shadow-lg">' +
+            '<div class="h-1.5 w-20 rounded-full bg-cream/30"></div>' +
+            '<div class="flex w-full flex-1 flex-col items-center justify-center rounded-xl bg-cream px-2 py-3 text-brown">' +
+              '<p class="text-[8px] font-semibold uppercase tracking-widest text-sage">Kopi Mahkota 88</p>' +
+              '<p class="mt-1 font-serif text-base font-bold leading-tight text-brown">' + judulKemasan + '</p>' +
+              '<p class="mt-0.5 text-[9px] text-brown/70">' + (p.asal || 'Indonesia') + '</p>' +
+            '</div>' +
+            '<p class="text-[9px] text-cream/80">' + (p.berat || '200 gr') + '</p>' +
+          '</div>';
+      }
+
+      var tersedia = typeof p.tersedia !== 'undefined' ? p.tersedia : p.stok > 0;
+      if (tersedia) {
+        elBadgeStok.textContent = 'Tersedia (' + p.stok + ')';
+        elBadgeStok.className = 'mt-4 rounded-full bg-sage/15 px-3 py-1 text-xs font-medium text-sage';
+        elAksiTersedia.classList.remove('hidden');
+        elBtnHabis.classList.add('hidden');
+      } else {
+        elBadgeStok.textContent = 'Habis';
+        elBadgeStok.className = 'mt-4 rounded-full bg-red-100 px-3 py-1 text-xs font-medium text-red-800';
+        elAksiTersedia.classList.add('hidden');
+        elBtnHabis.classList.remove('hidden');
+      }
+
+      var daftarNotes = p.notes && p.notes.length ? p.notes : ['Aroma khas Nusantara'];
+      elNotes.innerHTML = daftarNotes
+        .map(function (note) {
+          return '<span class="rounded-full bg-sage/15 px-2.5 py-0.5 text-[11px] font-medium text-sage">' + note + '</span>';
+        })
+        .join('');
+
+      elDeskripsi.textContent =
+        'Biji kopi pilihan dari ' + (p.asal || 'Nusantara') +
+        ' dengan profil sangrai ' + (p.roast || 'Medium') +
+        ' dan karakter rasa ' + daftarNotes.join(', ').toLowerCase() +
+        '. Disangrai segar untuk menjaga kualitas aroma di setiap seduhan.';
+
+      modal.showModal();
+    }
+
+    // Buka modal saat kartu produk diklik (kecuali saat mengklik tombol + Keranjang)
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-tambah-keranjang]')) return;
+
+      var kartu = e.target.closest('[data-buka-detail]');
+      if (!kartu) return;
+
+      bukaDetailProduk(JSON.parse(kartu.dataset.bukaDetail));
+    });
+
+    // Tutup modal lewat tombol X atau area luar dialog
+    document.getElementById('btn-tutup-detail').addEventListener('click', function () {
+      modal.close();
+    });
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.close();
+    });
+
+    // Pengatur jumlah beli di modal detail
+    document.getElementById('detail-qty-kurang').addEventListener('click', function () {
+      if (qtyAktif > 1) {
+        qtyAktif--;
+        elQtyNilai.textContent = String(qtyAktif);
+      }
+    });
+
+    document.getElementById('detail-qty-tambah').addEventListener('click', function () {
+      if (produkAktif && qtyAktif < produkAktif.stok) {
+        qtyAktif++;
+        elQtyNilai.textContent = String(qtyAktif);
+      }
+    });
+
+    // Trigger listener cart.js bawaan (menggunakan atribut data-id, data-nama, data-harga, data-berat, data-stok)
+    document.getElementById('detail-btn-keranjang').addEventListener('click', function () {
+      if (!produkAktif || produkAktif.stok <= 0) return;
+
+      var tombolSementara = document.createElement('button');
+      tombolSementara.type = 'button';
+      tombolSementara.setAttribute('data-tambah-keranjang', '');
+      tombolSementara.dataset.id = produkAktif.id;
+      tombolSementara.dataset.nama = produkAktif.nama;
+      tombolSementara.dataset.harga = produkAktif.harga;
+      tombolSementara.dataset.berat = produkAktif.berat || '-';
+      tombolSementara.dataset.stok = produkAktif.stok;
+      tombolSementara.style.display = 'none';
+      document.body.appendChild(tombolSementara);
+
+      for (var i = 0; i < qtyAktif; i++) {
+        tombolSementara.click();
+      }
+      tombolSementara.remove();
+      modal.close();
+    });
+  })();
+</script>
