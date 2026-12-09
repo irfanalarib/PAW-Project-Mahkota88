@@ -3,13 +3,14 @@ require('dotenv').config(); // harus paling atas agar .env terbaca oleh config
 
 const path = require('path');
 const express = require('express');
+const helmet = require('helmet');
 
 const config = require('./config');
 const sequelize = require('./config/database');
 require('./models/produkModel'); // mendaftarkan model sebelum sync
-require('./models/produkModel'); // mendaftarkan model sebelum sync
 require('./models/orderModel');  // mendaftarkan tabel orders sebelum sync
 const requestLogger = require('./middlewares/logger');
+const { loginLimiter, apiLimiter, sanitizeInput } = require('./middlewares/security');
 const pageRoutes = require('./routes/pageRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 const chatRoutes = require('./routes/chat.routes');
@@ -25,11 +26,23 @@ app.set('views', path.join(__dirname, 'views'));
 app.locals.config = config;
 app.locals.formatRupiah = formatRupiah;
 
+// Security Headers (CSP dinonaktifkan agar CDN Tailwind & Google Fonts tetap berjalan)
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  })
+);
+
 // Middleware (urutan penting: logger paling awal agar semua request tercatat)
 app.use(requestLogger);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(sanitizeInput); // Sanitasi XSS pada seluruh req.body
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Pembatas laju request (Rate Limiting) pada rute sensitif
+app.use('/admin/login', loginLimiter);
+app.use('/api/chat', apiLimiter);
 
 // Routes
 app.use('/', pageRoutes);
